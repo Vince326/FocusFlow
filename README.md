@@ -10,8 +10,10 @@ A full-stack iOS task manager built with UIKit and Swift.
 - [x] Task list with priority levels (High / Medium / Low)
 - [x] Add tasks with due date and priority picker
 - [x] Navigation stack with UINavigationController
-- [ ] Custom UITableViewCell with priority indicator
-- [ ] Swipe to delete
+- [x] Custom UITableViewCell with priority indicator
+- [x] Swipe to delete
+- [x] Swipe to undo / complete
+= [x] Empty state view
 - [ ] REST API with Node.js + Express
 - [ ] JWT authentication + Keychain storage
 - [ ] Offline support with Core Data
