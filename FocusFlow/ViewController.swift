@@ -7,7 +7,7 @@
 
 import UIKit
 
-class ViewController: UIViewController, UITableViewDelegate {
+class ViewController: UIViewController {
 
     // MARK: - Properties
     
@@ -27,6 +27,7 @@ class ViewController: UIViewController, UITableViewDelegate {
         super.viewDidLoad()
         setupNavigationBar()
         setupTableView()
+        updateEmptyState()
     }
     
     //MARK: - Setup
@@ -46,7 +47,7 @@ class ViewController: UIViewController, UITableViewDelegate {
     private func setupTableView() {
         tableView.delegate = self
         tableView.dataSource = self
-        tableView.register(UITableViewCell.self,
+        tableView.register(TaskCell.self,
         forCellReuseIdentifier: "TaskCell")
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)
@@ -62,7 +63,24 @@ class ViewController: UIViewController, UITableViewDelegate {
     //MARK: - Actions
     
     @objc private func addTaskTapped() {
-        print("Add tapped!")
+        let addTaskVC = AddTaskViewController()
+        addTaskVC.delegate = self
+        navigationController?.pushViewController(addTaskVC, animated: true)
+    }
+    
+    //MARK: - Empty TableView Label
+    func updateEmptyState() {
+        if tasks.isEmpty {
+          let emptyLabel = UILabel()
+            emptyLabel.text = "No tasks yet\nTap + to add your first task"
+            emptyLabel.textAlignment = .center
+            emptyLabel.numberOfLines = 2
+            emptyLabel.textColor = .secondaryLabel
+            emptyLabel.font = .systemFont(ofSize: 16, weight: .regular)
+            tableView.backgroundView = emptyLabel
+        } else {
+            tableView.backgroundView = nil
+        }
     }
 }
 
@@ -70,14 +88,11 @@ class ViewController: UIViewController, UITableViewDelegate {
 
 extension ViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: "TaskCell", for: indexPath)
-        let task = tasks[indexPath.row]
+        guard let cell = tableView.dequeueReusableCell(withIdentifier: "TaskCell", for: indexPath) as? TaskCell else {
+            return UITableViewCell()
+        }
         
-        var config = cell.defaultContentConfiguration()
-        config.text = task.title
-        config.secondaryText = "\(task.priority.rawValue) priority"
-        config.secondaryTextProperties.color = task.priority.color
-        cell.contentConfiguration = config
+        cell.configure(with: tasks[indexPath.row])
         
         return cell
     }
@@ -85,6 +100,55 @@ extension ViewController: UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return tasks.count
+    }
+}
+
+//MARK: - UITableViewDelegate
+
+extension ViewController: UITableViewDelegate {
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+    }
+    
+    //left Swipe, delete task Method
+    func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        let delete = UIContextualAction(style: .destructive, title: "Delete") { _, _, isDone in
+            self.tasks.remove(at: indexPath.row)
+            tableView.deleteRows(at: [indexPath], with: .automatic)
+            self.updateEmptyState()
+            isDone(true)
+        }
+            return UISwipeActionsConfiguration(actions: [delete])
+    }
+    
+    //Right Swipe, Complete Method
+    func tableView(_ tableView: UITableView, leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        let task = tasks[indexPath.row]
+        
+        let complete = UIContextualAction(style: .normal, title: task.isCompleted ? "Undo" : "Done") { _, _, isDone in
+            self.tasks[indexPath.row].isCompleted.toggle()
+            tableView.reloadRows(at: [indexPath], with: .automatic)
+
+            isDone(true)
+            
+        }
+        complete.backgroundColor = task.isCompleted ? .systemGray: .systemGreen
+        return UISwipeActionsConfiguration(actions: [complete])
+    }
+}
+
+//MARK: - AddTaskDelegate
+
+extension ViewController: AddTaskDelegate {
+    func didAddTask(_ task: Task) {
+        tasks.append(task)
+        
+        //Insert a new row at the bottom with animation
+        //instead of reloading the whole table
+        
+        let newIndexPath = IndexPath(row: tasks.count - 1, section: 0)
+        tableView.insertRows(at: [newIndexPath], with: .automatic)
+        updateEmptyState()
     }
 }
 
