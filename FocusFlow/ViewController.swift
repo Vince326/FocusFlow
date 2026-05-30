@@ -7,7 +7,7 @@
 
 import UIKit
 
-class ViewController: UIViewController, UITableViewDelegate {
+class ViewController: UIViewController {
 
     // MARK: - Properties
     
@@ -84,6 +84,38 @@ extension ViewController: UITableViewDataSource {
     
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         return tasks.count
+    }
+}
+
+//MARK: - UITableViewDelegate
+
+extension ViewController: UITableViewDelegate {
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+    }
+    
+    //left Swipe, delete task Method
+    func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        var delete = UIContextualAction(style: .destructive, title: "Delete") { _, _, isDone in
+            self.tasks.remove(at: indexPath.row)
+            tableView.deleteRows(at: [indexPath], with: .automatic)
+            isDone(true)
+        }
+            return UISwipeActionsConfiguration(actions: [delete])
+    }
+    
+    //Right Swipe, Complete Method
+    func tableView(_ tableView: UITableView, leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        let task = tasks[indexPath.row]
+        
+        let complete = UIContextualAction(style: .normal, title: task.isCompleted ? "Undo" : "Done") { _, _, isDone in
+            self.tasks[indexPath.row].isCompleted.toggle()
+            tableView.reloadRows(at: [indexPath], with: .automatic)
+            isDone(true)
+            
+        }
+        complete.backgroundColor = task.isCompleted ? .systemGray: .systemGreen
+        return UISwipeActionsConfiguration(actions: [complete])
     }
 }
 
