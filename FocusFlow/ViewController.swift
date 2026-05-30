@@ -27,6 +27,7 @@ class ViewController: UIViewController {
         super.viewDidLoad()
         setupNavigationBar()
         setupTableView()
+        updateEmptyState()
     }
     
     //MARK: - Setup
@@ -66,6 +67,21 @@ class ViewController: UIViewController {
         addTaskVC.delegate = self
         navigationController?.pushViewController(addTaskVC, animated: true)
     }
+    
+    //MARK: - Empty TableView Label
+    func updateEmptyState() {
+        if tasks.isEmpty {
+          let emptyLabel = UILabel()
+            emptyLabel.text = "No tasks yet\nTap + to add your first task"
+            emptyLabel.textAlignment = .center
+            emptyLabel.numberOfLines = 2
+            emptyLabel.textColor = .secondaryLabel
+            emptyLabel.font = .systemFont(ofSize: 16, weight: .regular)
+            tableView.backgroundView = emptyLabel
+        } else {
+            tableView.backgroundView = nil
+        }
+    }
 }
 
 //MARK: - UITableViewDataSource
@@ -96,9 +112,10 @@ extension ViewController: UITableViewDelegate {
     
     //left Swipe, delete task Method
     func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
-        var delete = UIContextualAction(style: .destructive, title: "Delete") { _, _, isDone in
+        let delete = UIContextualAction(style: .destructive, title: "Delete") { _, _, isDone in
             self.tasks.remove(at: indexPath.row)
             tableView.deleteRows(at: [indexPath], with: .automatic)
+            self.updateEmptyState()
             isDone(true)
         }
             return UISwipeActionsConfiguration(actions: [delete])
@@ -111,6 +128,7 @@ extension ViewController: UITableViewDelegate {
         let complete = UIContextualAction(style: .normal, title: task.isCompleted ? "Undo" : "Done") { _, _, isDone in
             self.tasks[indexPath.row].isCompleted.toggle()
             tableView.reloadRows(at: [indexPath], with: .automatic)
+
             isDone(true)
             
         }
@@ -127,8 +145,10 @@ extension ViewController: AddTaskDelegate {
         
         //Insert a new row at the bottom with animation
         //instead of reloading the whole table
+        
         let newIndexPath = IndexPath(row: tasks.count - 1, section: 0)
         tableView.insertRows(at: [newIndexPath], with: .automatic)
+        updateEmptyState()
     }
 }
 
