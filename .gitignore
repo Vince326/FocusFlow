@@ -15,3 +15,5 @@ build/
 # Swift Package Manager
 .build/
 .swiftpm/
+node_modules/
+.env
