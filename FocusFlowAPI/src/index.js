@@ -1,6 +1,8 @@
 const express = require('express')
 const authRoutes = require('./routes/auth')
 const taskRoutes = require('./routes/tasks')
+const authenticateToekn = require('./middleware/auth')
+
 
 //Creates the app and load dotenv
 require('dotenv').config()
@@ -11,7 +13,7 @@ app.use(express.json())
 
 //Routes
 app.use('/auth', authRoutes)
-app.use('/tasks', taskRoutes)
+app.use('/tasks', authenticateToken, taskRoutes)
 
 //Starts the server
 const port = process.env.PORT
