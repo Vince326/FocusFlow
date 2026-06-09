@@ -1,7 +1,7 @@
 const express = require('express')
 const authRoutes = require('./routes/auth')
 const taskRoutes = require('./routes/tasks')
-const authenticateToekn = require('./middleware/auth')
+const authenticateToken = require('./middleware/auth')
 
 
 //Creates the app and load dotenv
