@@ -14,10 +14,10 @@ class ViewController: UIViewController {
     private var tableView = UITableView()
     
     private var tasks: [Task] = [
-        Task(title: "Buy Groceries", priority: .high),
-        Task(title: "Call Dentist", priority: .low),
-        Task(title: "Study some programming", priority: .medium),
-        Task(title: "Go to sleep at 10:30 PM", priority: .medium)
+        Task(title: "Buy Groceries", priority: .high, dueDate:"2026-06-15T00:00:00.000Z" ,userId: 0),
+        Task(title: "Call Dentist", priority: .low, dueDate: "2026-06-15T00:00:00.000Z", userId: 0),
+        Task(title: "Study some programming", priority: .medium, dueDate: "2026-06-15T00:00:00.000Z", userId: 0),
+        Task(title: "Go to sleep at 10:30 PM", priority: .medium, dueDate: "2026-06-15T00:00:00.000Z", userId: 0)
         
     ]
     

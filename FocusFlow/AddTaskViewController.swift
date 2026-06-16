@@ -163,7 +163,9 @@ class AddTaskViewController: UIViewController {
         default: priority = .low
         }
         
-        let newTask = Task(title: title, priority: priority)
+        let isoFormatter = ISO8601DateFormatter()
+        let dueDateString = isoFormatter.string(from: datePicker.date)
+        let newTask = Task(title: title, priority: priority, dueDate: dueDateString, userId: 0)
         
         //Tell the delagate a task was created
         //this then calls didAddTask on ViewController

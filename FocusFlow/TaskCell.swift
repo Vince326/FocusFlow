@@ -93,9 +93,20 @@ class TaskCell: UITableViewCell {
     //MARK: - Configuration
     
     func configure(with task: Task) {
+        
+        //Parse the date from the server
+        let isoFormatter =  ISO8601DateFormatter()
+        guard let date = isoFormatter.date(from: task.dueDate) else {
+            dueDateLabel.text = "No due date"
+            return
+        }
+        //Converts the date into a readable format
         let formatter = DateFormatter()
         formatter.dateFormat = "MMM d"
-        dueDateLabel.text = "Due \(formatter.string(from: task.dueDate))"
+        //Due date label
+        dueDateLabel.text = "Due \(formatter.string(from: date))"
+        //Task title
+        titleLabel.text = task.title
         
         //Priority Color Bar
         priorityBar.backgroundColor = task.priority.color
