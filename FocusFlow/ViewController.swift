@@ -28,6 +28,8 @@ class ViewController: UIViewController {
         setupNavigationBar()
         setupTableView()
         updateEmptyState()
+        
+       
     }
     
     //MARK: - Setup
